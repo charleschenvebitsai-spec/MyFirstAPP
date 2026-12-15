@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-AU"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trading margin simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f4;color:#142e41;font:16px system-ui}main{max-width:900px;margin:5vh auto;padding:20px}header,section{padding:clamp(20px,4vw,38px);border-radius:20px;background:white;margin-bottom:16px}header{background:#102e42;color:white}small{color:#72e7c6;font-weight:700;letter-spacing:2px}h1{font-size:clamp(26px,5vw,40px);margin:12px 0}p{line-height:1.5;margin:0;color:#526879}header p{color:#c3d6e1}article{display:flex;gap:16px;flex-wrap:wrap}section{flex:1 1 320px;min-width:0}h2{font-size:19px;margin:0 0 24px}label{display:block;margin:20px 0}output{float:right;font-weight:650}input{width:100%;accent-color:#087b6c;margin:12px 0 0}button{background:#e4f5f1;color:#076455;border:0;padding:12px 20px;border-radius:10px;font:bold 15px system-ui;cursor:pointer}strong{display:block;font-size:clamp(32px,5vw,46px);letter-spacing:-1px;color:#087b6c}hr{border:0;border-top:1px solid #dae3e8;margin:22px 0}div{margin:14px 0}footer{font-size:14px;color:#526879}
+</style>
+<main><header><small>FINANCE LAB &nbsp; / &nbsp; SAMPLE DATA</small><h1>Trading margin simulator</h1><p>Adjust volume and prices to see how they affect monthly trading margin.</p></header>
+<article><section><h2>Monthly assumptions</h2><form>
+<label>Tonnes sold <output></output><input aria-label="Tonnes sold" type="range" min="100" max="10000" step="100" value="2000"></label>
+<label>Sale price / t <output></output><input aria-label="Sale price per tonne" type="range" min="100" max="700" step="5" value="420"></label>
+<label>Purchase cost / t <output></output><input aria-label="Purchase cost per tonne" type="range" min="100" max="700" step="5" value="350"></label>
+<button type="reset">Reset assumptions</button></form></section>
+<section aria-live="polite"><h2>Trading margin · AUD</h2><strong></strong><p id="rate"></p><hr><div>Sales <output></output></div><div>Purchase cost <output></output></div><div>Margin per tonne <output></output></div></section></article>
+<footer>Illustrative figures only. Assumes equal purchased and sold tonnes. Excludes freight, processing and overheads.</footer></main>
+<script>
+const money=n=>n.toLocaleString('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0});
+function render(){
+const [t,s,c]=Array.from(document.querySelectorAll('input'),i=>+i.value);
+const values=[t.toLocaleString('en-AU'),money(s),money(c),money(s*t),money(c*t),money(s-c)];
+document.querySelectorAll('output').forEach((o,i)=>o.value=values[i]);
+const total=document.querySelector('strong');
+total.textContent=money(t*(s-c));total.style.color=s<c?'#b4353e':'#087b6c';
+document.querySelector('#rate').textContent=((s-c)*100/s).toFixed(1)+'% of sales';
+}
+document.oninput=render;document.onreset=()=>setTimeout(render,0);render();
+</script></html>
